@@ -55,7 +55,25 @@ export class PokeAPI {
     
     return data;
   }
-  // async fetchLocation
+  async getPokemonbyName(name: string): Promise<Pokemon> {
+    const url = `${PokeAPI.baseURL}/pokemon/${name.toLowerCase()}/`;
+    // Check cache first
+    const cachedData = this.cache.get<Pokemon>(url);
+    if (cachedData) {
+      return cachedData;
+    }
+
+    // Make request if not in cache
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch Pokémon: ${response.statusText}`);
+    }
+    const data = await response.json() as Pokemon;
+    // Add to cache before returning
+    this.cache.add(url, data);
+    return data;
+  }
 }
 
 export type ShallowLocations = {
@@ -121,5 +139,88 @@ export type Location = {
         };
       }>;
     }>;
+  }>;
+};
+
+export type Pokemon = {
+  id: number;
+  name: string;
+  base_experience: number;
+  height: number;
+  weight: number;
+  abilities: Array<{
+    is_hidden: boolean;
+    slot: number;
+    ability: {
+      name: string;
+      url: string;
+    };
+  }>;
+  forms: Array<{
+    name: string;
+    url: string;
+  }>;
+  game_indices: Array<{
+    game_index: number;
+    version: {
+      name: string;
+      url: string;
+    };
+  }>;
+  held_items: Array<{
+    item: {
+      name: string;
+      url: string;
+    };
+    version_details: Array<{
+      rarity: number;
+      version: {
+        name: string;
+        url: string;
+      };
+    }>;
+  }>;
+  location_area_encounters: string;
+  moves: Array<{
+    move: {
+      name: string;
+      url: string;
+    };
+    version_group_details: Array<{
+      level_learned_at: number;
+      version_group: {
+        name: string;
+        url: string;
+      };
+      move_learn_method: { 
+        name: string;
+        url: string;
+      };
+    }>;
+  }>;
+  species: {
+    name: string;
+    url: string;
+  };
+  sprites: {
+    front_default: string | null;
+    front_shiny: string | null;
+    front_female: string | null;
+    front_male: string | null;
+  };
+  stats: Array<{
+    base_stat: number;
+    effort: number;
+    stat: {
+      name: string;
+      url: string;
+    };
+  }>;
+  types: Array<{
+    slot: number;
+    type: {
+      name: string;
+      url: string;
+    };
   }>;
 };

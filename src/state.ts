@@ -4,6 +4,11 @@ import { commandHelp } from './command_help.js';
 import { commandMap } from './command_map.js';
 import { commandMapb } from './command_mapb.js';
 import { commandExplore } from './command_explore.js';
+import { commandCatch } from './command_catch.js';
+import { commandPokedex } from './command_pokedex.js';
+import { commandInspect } from './command_inspect.js';
+import { Pokemon } from './pokeapi.js';
+
 export type CLICommand = {
   name: string;
   description: string;
@@ -15,6 +20,7 @@ export type State = {
   commands: Record<string, CLICommand>;
   nextLocationURL?: string | null;
   previousLocationURL?: string | null;
+  pokedex: Record<string, Pokemon>;
 };
 
 export function initState(): State {
@@ -48,14 +54,30 @@ export function initState(): State {
       name: "explore",
       description: "Explore a specific location area in detail",
       callback: commandExplore,
-    }
-    // can add more commands here
-  };
+    },
+    catch: {
+      name: "catch",
+      description: "Catch a Pokemon by name",
+      callback: commandCatch,
+    },
+    pokedex: {
+      name: "pokedex",
+      description: "View all caught Pokemon in your Pokedex",
+      callback: commandPokedex,
+    },
+    inspect: {
+      name: "inspect",
+      description: "View detailed information about a caught Pokemon",
+      callback: commandInspect,
+    },
+      // can add more commands here
+    };
 
-  return {
-    rl,
-    commands,
-    nextLocationURL: undefined,
-    previousLocationURL: undefined
-  };
-}
+    return {
+      rl,
+      commands,
+      nextLocationURL: undefined,
+      previousLocationURL: undefined,
+      pokedex: {}
+    };
+  }
